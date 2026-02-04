@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Abdul Moiz Pharmacy Master System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3e3ef8;
+            --primary-light: #3793fb;
+            --primary-gradient: linear-gradient(135deg, #3793fb 0%, #1111ff 100%);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-gray: #f4f7fa;
+            --text-main: #333;
+            --border: #ddd;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Tahoma', sans-serif; }
+        body { background: var(--bg-gray); color: var(--text-main); overflow-x: hidden; }
+        .container { max-width: 100%; margin: 0 auto; padding: 10px; padding-bottom: 80px; }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(62, 62, 248, 0.2);
+            border: 2px solid var(--primary);
+        }
+        .header h1 {
+            font-size: 22px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 900;
+            line-height: 1.3;
+        }
+        .header .urdu {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            font-size: 20px;
+            margin-top: 8px;
+            color: #555;
+        }
+
+        .tabs { 
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 15px; 
+            justify-content: center;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            max-width: 120px;
+        }
+        .tab-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            box-shadow: 0 5px 15px rgba(17, 17, 255, 0.3);
+        }
+
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { 
+            display: block; 
+            font-size: 12px; 
+            font-weight: 700; 
+            color: #666; 
+            margin-bottom: 6px; 
+            text-transform: uppercase; 
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: 0.3s;
+            background: white;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(62, 62, 248, 0.1);
+        }
+
+        .search-dropdown-container { position: relative; }
+        .search-dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid var(--primary);
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .search-dropdown-list.active { display: block; }
+        .search-dropdown-item {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: 0.2s;
+            font-size: 13px;
+        }
+        .search-dropdown-item:hover { background: #f0f0ff; }
+        .search-dropdown-item.no-match { color: #999; cursor: not-allowed; }
+        .search-dropdown-item.disabled {
+            background: #fee2e2;
+            color: #991b1b;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .search-dropdown-item.disabled::after {
+            content: " (ALREADY IN LIST)";
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            padding: 14px 25px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+            flex: 1;
+            min-width: 140px;
+        }
+        .btn-primary { background: var(--primary-gradient); }
+        .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .btn-secondary { background: #43576b; }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: 15px;
+            border: 1px solid #eee;
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th {
+            background: var(--primary-gradient);
+            padding: 12px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: white;
+            text-align: left;
+            white-space: nowrap;
+        }
+        td { padding: 12px 10px; border-bottom: 1px solid #f5f5f5; font-size: 13px; font-weight: 600; }
+        tr:nth-child(even) { background-color: #f9f9ff; }
+        tr:hover { background-color: #f0f0ff; }
+
+        .item-name { font-weight: 800; color: var(--primary); text-transform: uppercase; font-size: 13px; }
+
+        .qty-input, .net-input, .tp-edit-input {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-weight: 800;
+            text-align: center;
+            color: var(--primary);
+            outline: none;
+            font-size: 13px;
+        }
+        .qty-input:focus, .net-input:focus, .tp-edit-input:focus { border-color: var(--primary); }
+
+        .net-input {
+            width: 100px;
+            text-align: right;
+            background: #f0fdf4;
+            border-color: #dcfce7;
+            color: #166534;
+        }
+        .net-input:disabled { background: #e5e7eb; cursor: not-allowed; }
+        .tp-edit-input { width: 90px; text-align: left; }
+
+        .badge { 
+            padding: 4px 8px; 
+            border-radius: 20px; 
+            font-size: 10px; 
+            font-weight: 800; 
+            text-transform: uppercase;
+            display: inline-block;
+            margin: 2px;
+        }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-off { background: #dcfce7; color: #166534; }
+        .badge-chg { background: #fee2e2; color: #991b1b; }
+        .badge-bonus { background: #e0e7ff; color: #3730a3; }
+        .badge-none { background: #f3f4f6; color: #9ca3af; }
+        .badge-added { background: #fef3c7; color: #92400e; }
+
+        .admin-only { color: #3b82f6; font-weight: 800; }
+
+        .footer {
+            margin-top: 15px;
+            background: #1e293b;
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .total-box { display: flex; flex-direction: column; }
+        .total-label { font-size: 11px; font-weight: 700; opacity: 0.7; text-transform: uppercase; margin-bottom: 3px; }
+        .total-value { font-size: 28px; font-weight: 900; color: #10b981; }
+        .profit-value { font-size: 20px; font-weight: 900; color: #3b82f6; }
+
+        .search-box { margin-bottom: 15px; }
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: 2px solid var(--primary);
+            font-weight: 700;
+            font-size: 14px;
+            outline: none;
+            text-transform: uppercase;
+            background: white;
+        }
+        .search-input:focus { box-shadow: 0 0 0 3px rgba(62, 62, 248, 0.1); }
+
+        .mode-toggle {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            z-index: 9999;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            border: 1px solid #444;
+            transition: 0.3s;
+        }
+        .mode-toggle:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+
+        .not-found {
+            padding: 20px;
+            text-align: center;
+            font-weight: 800;
+            color: var(--danger);
+            background: white;
+            border-radius: 15px;
+            margin-top: 10px;
+        }
+
+        .qty-display {
+            padding: 8px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            font-weight: 800;
+            color: #6b7280;
+            text-align: center;
+            min-width: 50px;
+            font-size: 13px;
+        }
+
+        .total-amount-display {
+            font-weight: 900;
+            font-size: 14px;
+            color: var(--primary);
+            text-align: right;
+            padding: 8px;
+            background: #f0fdf4;
+            border-radius: 8px;
+            border: 2px solid #dcfce7;
+        }
+
+        .flash-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            display: none;
+        }
+        .flash-card.active { display: block; animation: slideDown 0.3s ease; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .flash-card h3 { margin-bottom: 5px; font-size: 16px; }
+        .flash-card p { font-size: 13px; opacity: 0.9; }
+
+        .info-box {
+            background: #f0f9ff;
+            border: 2px solid #0ea5e9;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .info-box.active { display: block; }
+        .info-box h4 { color: #0369a1; margin-bottom: 10px; font-size: 13px; }
+        .info-row { display: flex; justify-content: space-between; margin: 5px 0; font-size: 12px; }
+        .info-label { color: #64748b; }
+        .info-value { font-weight: 800; color: #0f172a; }
+
+        .already-in-list-warning {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        .already-in-list-warning.active { display: flex; }
+        .already-in-list-warning .icon { font-size: 20px; }
+        .already-in-list-warning .text { font-size: 13px; font-weight: 600; color: #92400e; }
+
+        small { font-size: 10px; color: #666; display: block; margin-top: 4px; }
+
+        @media print {
+            .tabs, .card, .btn-group, .action-cell, .search-box, .admin-col, .mode-toggle, .no-print, .flash-card, .already-in-list-warning { display: none !important; }
+            body { padding: 0; background: white; }
+            .header { border: 2px solid black; box-shadow: none; }
+            .table-wrapper { border: none; box-shadow: none; }
+            th { background: #333 !important; color: white !important; -webkit-print-color-adjust: exact; }
+            .net-input { border: none; background: transparent; }
+            .container { max-width: 100%; padding-bottom: 0; }
+            td, th { border: 1px solid #ddd; }
+            .section { display: none !important; }
+            #offer.section.active { display: block !important; }
+            .table-wrapper { overflow: visible; }
+            table { min-width: 100%; }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 18px; }
+            .header .urdu { font-size: 16px; }
+            .tabs { flex-direction: row; gap: 8px; }
+            .tab-btn { padding: 10px 6px; font-size: 10px; max-width: 100px; }
+            .btn { padding: 12px 20px; font-size: 12px; min-width: 120px; }
+            .total-value { font-size: 22px; }
+            .profit-value { font-size: 16px; }
+            th { font-size: 10px; padding: 10px 8px; }
+            td { font-size: 12px; padding: 10px 8px; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Abdul Moiz Pharmacy Master System</h1>
+            <div class="urdu">انوینٹری اور آفر لسٹ</div>
+        </header>
+
+        <div class="tabs" id="adminTabs">
+            <button class="tab-btn active" onclick="showSection('purchase')">🛒 Purchase</button>
+            <button class="tab-btn" onclick="showSection('inventory')">📦 Inventory</button>
+            <button class="tab-btn" onclick="showSection('offer')">💰 Offer List</button>
+        </div>
+
+        <div id="flashCard" class="flash-card">
+            <h3>⚡ Quick Tip</h3>
+            <p id="flashMessage">Welcome to Abdul Moiz Pharmacy System!</p>
+        </div>
+
+        <div id="purchase" class="section active">
+            <div class="card">
+                <h3 class="card-title">New Purchase Entry</h3>
+                <div class="form-group">
+                    <label>Medicine Name</label>
+                    <input type="text" id="pName" class="form-control" placeholder="ENTER NAME" list="medList">
+                    <datalist id="medList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Trade Price (TP)</label>
+                    <input type="number" id="pTP" class="form-control" placeholder="0.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Purchase Disc/Chg %</label>
+                    <input type="number" id="pDisc" class="form-control" placeholder="0">
+                    <small>(Use - for Charge, e.g. -5)</small>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="pQty" class="form-control" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>Bonus (e.g. 10+2)</label>
+                    <input type="text" id="pBonus" class="form-control" placeholder="10+2">
+                </div>
+                <div class="btn-group">
+                    <button onclick="addPurchase()" class="btn btn-primary">💾 Save Purchase</button>
+                    <button onclick="clearPurchaseForm()" class="btn btn-secondary">🔄 Clear Form</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">System Backup & Restore</h3>
+                <div class="btn-group">
+                    <button onclick="exportData()" class="btn btn-success">💾 Export Backup</button>
+                    <button onclick="document.getElementById('importFile').click()" class="btn btn-primary">📂 Import Backup</button>
+                    <input type="file" id="importFile" style="display:none" onchange="importData(event)" accept=".json">
+                </div>
+                <small style="margin-top:10px;">* Backup file ko save rakhein taaki data kabhi zaya na ho.</small>
+            </div>
+        </div>
+
+        <div id="inventory" class="section">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="🔍 SEARCH INVENTORY..." oninput="renderInventory(this.value)">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Medicine Name</th>
+                            <th class="admin-col">Avg Cost (Net)</th>
+                            <th>TP (Edit)</th>
+                            <th>P. Disc/Chg</th>
+                            <th>Bonus</th>
+                            <th>Stock Qty</th>
+                            <th class="admin-col">Total Value</th>
+                            <th>Status</th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="offer" class="section">
+            <div class="card" id="offerFormCard">
+                <h3 class="card-title">Create Customer Offer</h3>
+
+                <div id="alreadyInListWarning" class="already-in-list-warning">
+                    <span class="icon">⚠️</span>
+                    <span class="text" id="warningText">This medicine is already in the offer list!</span>
+                </div>
+
+                <div id="selectedMedInfo" class="info-box">
+                    <h4>📋 Selected Medicine Details</h4>
+                    <div class="info-row">
+                        <span class="info-label">Name:</span>
+                        <span class="info-value" id="infoName">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Trade Price:</span>
+                        <span class="info-value" id="infoTP">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Current Stock:</span>
+                        <span class="info-value" id="infoStock">-</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Purchase Discount:</span>
+                        <span class="info-value" id="infoDisc">-</span>
+                    </div>
+                </div>
+
+                <div class="form-group search-dropdown-container">
+                    <label>Search Medicine</label>
+                    <input type="text" id="offerMedSearch" class="form-control" placeholder="TYPE TO SEARCH MEDICINE..." oninput="filterMedicines(this.value)" onfocus="showDropdown()">
+                    <div id="medDropdown" class="search-dropdown-list"></div>
+                    <input type="hidden" id="selectedMedName">
+                </div>
+                <div class="form-group">
+                    <label>Offer Disc/Chg %</label>
+                    <input type="number" id="offerDisc" class="form-control" placeholder="0">
+                </div>
+                <div class="form-group" id="adminQtyGroup">
+                    <label>Net Amount (Set Before Adding)</label>
+                    <input type="number" id="manualNetAmount" class="form-control" placeholder="ENTER NET AMOUNT" step="0.01">
+                </div>
+                <div class="btn-group">
+                    <button onclick="addToOfferList()" class="btn btn-success" id="addToListBtn">➕ Add to List</button>
+                    <button onclick="window.print()" class="btn btn-secondary">🖨️ Generate PDF/Print</button>
+                    <button onclick="clearOfferList()" class="btn btn-danger">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div class="search-box no-print">
+                <input type="text" id="offerSearch" class="search-input" placeholder="🔍 SEARCH IN OFFER LIST..." oninput="renderOfferTable(this.value)">
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:25%">Item Description</th>
+                            <th style="width:8%">Qty</th>
+                            <th style="width:15%">Offer</th>
+                            <th style="width:12%">TP</th>
+                            <th style="width:12%; text-align:right;">Net Amt</th>
+                            <th style="width:12%; text-align:right;">Total Amt</th>
+                            <th style="width:10%; text-align:right;" class="admin-col">Avg Cost</th>
+                            <th style="width:10%; text-align:right;" class="admin-col">Profit</th>
+                            <th class="no-print admin-col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="offerTableBody"></tbody>
+                </table>
+                <div id="offerNotFound" class="not-found" style="display:none;">❌ ITEM NOT FOUND IN LIST</div>
+            </div>
+
+            <div class="footer">
+                <div class="total-box">
+                    <span class="total-label">Grand Total Amount</span>
+                    <span class="total-value" id="grandTotal">0.00</span>
+                </div>
+                <div class="total-box admin-col" id="adminProfitBox">
+                    <span class="total-label">Total Profit</span>
+                    <span class="profit-value" id="totalProfit">0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mode-toggle no-print" onclick="toggleMode()">
+        <span id="modeIcon">👤</span>
+        <span id="modeText">Switch to Customer View</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'pharma_secure_v2';
+        const ADMIN_PASS = 'moiz125';
+        let inventory = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let offerList = [];
+        let isAdminMode = true;
+        let selectedInventoryItem = null;
+
+        if (inventory.length === 0) {
+            inventory = [
+                { name: 'PANADOL', lastTP: 617.95, avgCost: 617.95, qty: 100, bonus: '', disc: 0 },
+                { name: 'BUSCOPAN PLUS TAB', lastTP: 1062.50, avgCost: 1057.19, qty: 50, bonus: '', disc: 0.5 },
+                { name: 'PANADOL CF', lastTP: 850.00, avgCost: 845.75, qty: 75, bonus: '', disc: 0.5 },
+                { name: 'ABACUS SYP', lastTP: 263.50, avgCost: 262.18, qty: 30, bonus: '', disc: 0.5 },
+                { name: 'ACEFYL SYP COUGH', lastTP: 148.75, avgCost: 123.50, qty: 40, bonus: '10+2', disc: 16.99 }
+            ];
+            saveInventory();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateMedDatalist();
+            renderInventory();
+            renderOfferTable();
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.search-dropdown-container')) {
+                    document.getElementById('medDropdown').classList.remove('active');
+                }
+            });
+        });
+
+        function showFlash(message, duration = 3000) {
+            const flash = document.getElementById('flashCard');
+            const msg = document.getElementById('flashMessage');
+            msg.textContent = message;
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), duration);
+        }
+
+        function toggleMode() {
+            if (!isAdminMode) {
+                const pass = prompt("🔐 Enter Admin Password:");
+                if (pass !== ADMIN_PASS) {
+                    alert("❌ Incorrect Password!");
+                    return;
+                }
+            }
+
+            isAdminMode = !isAdminMode;
+            const modeText = document.getElementById('modeText');
+            const modeIcon = document.getElementById('modeIcon');
+            const adminTabs = document.getElementById('adminTabs');
+            const offerFormCard = document.getElementById('offerFormCard');
+
+            if (isAdminMode) {
+                modeText.textContent = "Switch to Customer View";
+                modeIcon.textContent = "👤";
+                adminTabs.style.display = "flex";
+                offerFormCard.style.display = "block";
+                document.querySelectorAll('.admin-col').forEach(el => el.style.display = "");
+                showFlash("✅ Admin Mode Activated");
+            } else {
+                modeText.textContent = "Switch to Admin View";
+                modeIcon.textContent = "🔒";
+                adminTabs.style.display = "none";
+                offerFormCard.style.display = "none";
+                showSection('offer');
+                document.querySelectorAll('.admin-col').forEach(el => el.style.display = "none");
+                showFlash("👤 Customer Mode Activated");
+            }
+            renderInventory();
+            renderOfferTable();
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => 
+                b.textContent.toLowerCase().includes(id));
+            if(activeBtn) activeBtn.classList.add('active');
+
+            if(id === 'inventory') renderInventory();
+            if(id === 'offer') {
+                document.getElementById('offerMedSearch').value = '';
+                document.getElementById('selectedMedName').value = '';
+                selectedInventoryItem = null;
+                document.getElementById('medDropdown').classList.remove('active');
+                document.getElementById('selectedMedInfo').classList.remove('active');
+                document.getElementById('alreadyInListWarning').classList.remove('active');
+                document.getElementById('addToListBtn').disabled = false;
+            }
+        }
+
+        function isItemInOfferList(itemName) {
+            return offerList.some(item => item.name === itemName);
+        }
+
+        function addPurchase() {
+            const name = document.getElementById('pName').value.trim().toUpperCase();
+            const tp = parseFloat(document.getElementById('pTP').value) || 0;
+            const disc = parseFloat(document.getElementById('pDisc').value) || 0;
+            const qty = parseInt(document.getElementById('pQty').value) || 0;
+            const bonus = document.getElementById('pBonus').value.trim();
+
+            if (!name || tp <= 0 || qty <= 0) {
+                alert('❌ Please enter Name, TP and Quantity');
+                return;
+            }
+
+            let netCostPerUnit = tp - (tp * (disc / 100));
+            let totalItemsReceived = qty;
+
+            if (bonus && bonus.includes('+')) {
+                const [buy, free] = bonus.split('+').map(Number);
+                if (buy > 0 && free > 0) {
+                    const bonusSets = Math.floor(qty / buy);
+                    const bonusQty = bonusSets * free;
+                    totalItemsReceived = qty + bonusQty;
+                }
+            }
+
+            const totalPurchaseCost = netCostPerUnit * qty;
+            const actualCostPerUnit = totalPurchaseCost / totalItemsReceived;
+
+            let item = inventory.find(i => i.name === name);
+            if (item) {
+                const oldTotalCost = item.avgCost * item.qty;
+                const newTotalQty = item.qty + totalItemsReceived;
+                item.avgCost = (oldTotalCost + totalPurchaseCost) / newTotalQty;
+                item.qty = newTotalQty;
+                item.lastTP = tp;
+                item.disc = disc;
+                item.bonus = bonus;
+                showFlash(`✅ Updated ${name} stock!`);
+            } else {
+                inventory.push({ 
+                    name, 
+                    lastTP: tp, 
+                    avgCost: actualCostPerUnit, 
+                    qty: totalItemsReceived, 
+                    bonus, 
+                    disc 
+                });
+                showFlash(`✅ Added ${name} to inventory!`);
+            }
+
+            saveInventory();
+            clearPurchaseForm();
+            updateMedDatalist();
+        }
+
+        function clearPurchaseForm() {
+            ['pName', 'pTP', 'pDisc', 'pQty', 'pBonus'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('pName').focus();
+        }
+
+        function renderInventory(filter = '') {
+            const tbody = document.getElementById('inventoryList');
+            tbody.innerHTML = '';
+            const filtered = inventory.filter(i => i.name.includes(filter.toUpperCase()));
+
+            filtered.forEach(item => {
+                const row = document.createElement('tr');
+                const discVal = item.disc || 0;
+                let discBadge = '---';
+                if (discVal > 0) discBadge = `<span class="badge badge-off">${discVal}% OFF</span>`;
+                else if (discVal < 0) discBadge = `<span class="badge badge-chg">${Math.abs(discVal)}% CHG</span>`;
+
+                let bonusBadge = item.bonus ? `<span class="badge badge-bonus">${item.bonus}</span>` : '---';
+
+                // Check if item is already in offer list
+                const inOfferList = isItemInOfferList(item.name);
+                const statusBadge = inOfferList 
+                    ? `<span class="badge badge-added">IN OFFER</span>` 
+                    : `<span class="badge ${item.qty > 0 ? 'badge-success' : 'badge-danger'}">${item.qty > 0 ? 'In Stock' : 'Out of Stock'}</span>`;
+
+                row.innerHTML = `
+                    <td class="item-name">${item.name} ${inOfferList ? '<span style="color:#f59e0b; font-size:10px;">(ADDED)</span>' : ''}</td>
+                    <td class="admin-col" style="display:${isAdminMode ? '' : 'none'}; color:#3b82f6;">${item.avgCost.toFixed(2)}</td>
+                    <td>
+                        <input type="number" class="tp-edit-input" value="${item.lastTP.toFixed(2)}"
+                               oninput="updateItemTP('${item.name}', this.value)" ${!isAdminMode ? 'disabled' : ''}>
+                    </td>
+                    <td>${discBadge}</td>
+                    <td>${bonusBadge}</td>
+                    <td><span class="badge ${item.qty > 0 ? 'badge-success' : 'badge-danger'}">${item.qty}</span></td>
+                    <td class="admin-col" style="display:${isAdminMode ? '' : 'none'};">${(item.avgCost * item.qty).toFixed(2)}</td>
+                    <td>${statusBadge}</td>
+                    <td class="no-print">
+                        <button onclick="deleteFromInventory('${item.name}')" class="btn-danger" style="padding:5px 10px; border-radius:8px; border:none; cursor:pointer;">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateItemTP(name, newVal) {
+            const item = inventory.find(i => i.name === name);
+            if (item) {
+                item.lastTP = parseFloat(newVal) || 0;
+                saveInventory();
+            }
+        }
+
+        function deleteFromInventory(name) {
+            if(confirm(`🗑️ Delete ${name} permanently?`)) {
+                inventory = inventory.filter(i => i.name !== name);
+                saveInventory();
+                renderInventory();
+                updateMedDatalist();
+                showFlash(`🗑️ ${name} deleted!`);
+            }
+        }
+
+        function showDropdown() {
+            const dropdown = document.getElementById('medDropdown');
+            const searchValue = document.getElementById('offerMedSearch').value;
+            if (searchValue.length > 0) {
+                filterMedicines(searchValue);
+            }
+        }
+
+        function filterMedicines(searchTerm) {
+            const dropdown = document.getElementById('medDropdown');
+            dropdown.innerHTML = '';
+
+            if (!searchTerm) {
+                dropdown.classList.remove('active');
+                return;
+            }
+
+            const searchUpper = searchTerm.toUpperCase();
+            const matches = inventory.filter(item => item.name.includes(searchUpper));
+
+            if (matches.length === 0) {
+                const div = document.createElement('div');
+                div.className = 'search-dropdown-item no-match';
+                div.textContent = '❌ No matching medicine found';
+                dropdown.appendChild(div);
+            } else {
+                matches.forEach(item => {
+                    const div = document.createElement('div');
+                    const inOfferList = isItemInOfferList(item.name);
+                    
+                    if (inOfferList) {
+                        div.className = 'search-dropdown-item disabled';
+                        div.textContent = item.name;
+                        div.onclick = (e) => {
+                            e.stopPropagation();
+                            showFlash(`⚠️ ${item.name} is already in the offer list! Remove it first to add again.`, 4000);
+                        };
+                    } else {
+                        div.className = 'search-dropdown-item';
+                        const discText = item.disc ? (item.disc > 0 ? `, ${item.disc}% OFF` : `, ${Math.abs(item.disc)}% CHG`) : '';
+                        div.textContent = `${item.name} (TP: ${item.lastTP.toFixed(2)}${discText})`;
+                        div.onclick = () => selectMedicine(item);
+                    }
+                    dropdown.appendChild(div);
+                });
+            }
+
+            dropdown.classList.add('active');
+        }
+
+        function selectMedicine(item) {
+            // Check if already in offer list
+            if (isItemInOfferList(item.name)) {
+                showAlreadyInListWarning(item.name);
+                return;
+            }
+
+            document.getElementById('offerMedSearch').value = item.name;
+            document.getElementById('selectedMedName').value = item.name;
+            document.getElementById('medDropdown').classList.remove('active');
+            selectedInventoryItem = item;
+
+            document.getElementById('infoName').textContent = item.name;
+            document.getElementById('infoTP').textContent = item.lastTP.toFixed(2);
+            document.getElementById('infoStock').textContent = item.qty + ' units';
+
+            let discText = 'No Discount';
+            if (item.disc > 0) discText = `${item.disc}% OFF`;
+            else if (item.disc < 0) discText = `${Math.abs(item.disc)}% CHG`;
+            document.getElementById('infoDisc').textContent = discText;
+
+            document.getElementById('selectedMedInfo').classList.add('active');
+            document.getElementById('alreadyInListWarning').classList.remove('active');
+            document.getElementById('addToListBtn').disabled = false;
+            document.getElementById('offerDisc').value = item.disc || 0;
+        }
+
+        function showAlreadyInListWarning(itemName) {
+            document.getElementById('warningText').textContent = `${itemName} is already in the offer list! Remove it first to add again with different rate.`;
+            document.getElementById('alreadyInListWarning').classList.add('active');
+            document.getElementById('selectedMedInfo').classList.remove('active');
+            document.getElementById('addToListBtn').disabled = true;
+            document.getElementById('offerMedSearch').value = '';
+            document.getElementById('selectedMedName').value = '';
+            selectedInventoryItem = null;
+            
+            setTimeout(() => {
+                document.getElementById('alreadyInListWarning').classList.remove('active');
+                document.getElementById('addToListBtn').disabled = false;
+            }, 5000);
+        }
+
+        function addToOfferList() {
+            const name = document.getElementById('selectedMedName').value;
+            const offerDisc = parseFloat(document.getElementById('offerDisc').value) || 0;
+            const manualNet = parseFloat(document.getElementById('manualNetAmount').value);
+
+            if (!name || !selectedInventoryItem) {
+                alert('❌ Please select a medicine from search');
+                return;
+            }
+
+            // Double check - item should not already be in list
+            if (isItemInOfferList(name)) {
+                alert(`❌ ${name} is already in the offer list!\n\nPlease remove it first if you want to add it again with different rate.`);
+                return;
+            }
+
+            const invItem = inventory.find(i => i.name === name);
+            if (!invItem) {
+                alert('❌ Medicine not found in inventory');
+                return;
+            }
+
+            if (invItem.qty <= 0) {
+                alert('❌ Not enough stock!');
+                return;
+            }
+
+            const hasManualNet = !isNaN(manualNet) && manualNet > 0;
+
+            if (!hasManualNet) {
+                const purchaseDisc = invItem.disc || 0;
+                if (purchaseDisc < 0 && offerDisc > 0) {
+                    const chargeAmt = Math.abs(purchaseDisc);
+                    const confirmMsg = `⚠️ WARNING: Is item par pehle se ${chargeAmt}% CHARGE laga hua hai.\n\nKya aap phir bhi is par ${offerDisc}% DISCOUNT dena chahte hain?\n\nYes: Add to List | No: Cancel`;
+                    if (!confirm(confirmMsg)) return;
+                }
+            }
+
+            invItem.qty -= 1;
+            saveInventory();
+
+            let finalNetAmount;
+            let finalDisc = 0;
+
+            if (hasManualNet) {
+                finalNetAmount = manualNet;
+                finalDisc = 0;
+            } else {
+                finalDisc = offerDisc;
+                let base = invItem.lastTP;
+
+                if (offerDisc !== 0) {
+                    const adj = base * (Math.abs(offerDisc) / 100);
+                    base = offerDisc > 0 ? base - adj : base + adj;
+                }
+
+                if (invItem.bonus && invItem.bonus.includes('+') && offerDisc === 0) {
+                    const [buy, free] = invItem.bonus.split('+').map(Number);
+                    if (buy > 0 && free > 0) {
+                        const totalPack = buy + free;
+                        const freeRatio = free / totalPack;
+                        base = base * (1 - freeRatio);
+                    }
+                }
+                finalNetAmount = Math.max(0, base);
+            }
+
+            offerList.push({
+                id: Date.now(),
+                name: invItem.name,
+                tp: invItem.lastTP,
+                avgCost: invItem.avgCost,
+                disc: finalDisc,
+                bonus: (hasManualNet || finalDisc !== 0) ? '' : invItem.bonus,
+                qty: 0,
+                manualNet: hasManualNet ? finalNetAmount : 0,
+                calculatedNet: hasManualNet ? 0 : finalNetAmount
+            });
+
+            document.getElementById('offerMedSearch').value = '';
+            document.getElementById('selectedMedName').value = '';
+            document.getElementById('offerDisc').value = '';
+            document.getElementById('manualNetAmount').value = '';
+            document.getElementById('selectedMedInfo').classList.remove('active');
+            document.getElementById('alreadyInListWarning').classList.remove('active');
+            selectedInventoryItem = null;
+
+            renderOfferTable();
+            renderInventory(); // Update inventory to show "IN OFFER" status
+            showFlash(`✅ ${name} added to offer list!`);
+        }
+
+        function calculateNet(item) {
+            if (item.manualNet > 0) return item.manualNet;
+            return item.calculatedNet || 0;
+        }
+
+        function calculateTotalAmount(item) {
+            const netPerUnit = calculateNet(item);
+            return netPerUnit * item.qty;
+        }
+
+        function renderOfferTable(filter = '') {
+            const tbody = document.getElementById('offerTableBody');
+            const notFound = document.getElementById('offerNotFound');
+            tbody.innerHTML = '';
+
+            const filtered = offerList.filter(i => i.name.includes(filter.toUpperCase()));
+
+            if (filtered.length === 0 && filter !== '') {
+                notFound.style.display = 'block';
+            } else {
+                notFound.style.display = 'none';
+            }
+
+            filtered.forEach(item => {
+                const netSale = calculateNet(item);
+                const totalAmount = calculateTotalAmount(item);
+                const totalCost = item.avgCost * item.qty;
+                const profit = totalAmount - totalCost;
+
+                const row = document.createElement('tr');
+
+                let offerBadge = '';
+                let netAmountDisplay = '';
+
+                if (isAdminMode) {
+                    if (item.manualNet > 0) {
+                        offerBadge = `<span class="badge badge-none">---</span>`;
+                    } else if (item.disc > 0) {
+                        offerBadge = `<span class="badge badge-off">${item.disc}% OFF</span>`;
+                    } else if (item.disc < 0) {
+                        offerBadge = `<span class="badge badge-chg">${Math.abs(item.disc)}% CHG</span>`;
+                    } else {
+                        offerBadge = `<span class="badge badge-none">---</span>`;
+                    }
+
+                    if (item.bonus && item.manualNet === 0 && item.disc === 0) {
+                        offerBadge += ` <span class="badge badge-bonus">${item.bonus}</span>`;
+                    }
+
+                    netAmountDisplay = netSale.toFixed(2);
+                } else {
+                    if (item.manualNet > 0) {
+                        offerBadge = `<span class="badge badge-none">---</span>`;
+                        netAmountDisplay = netSale.toFixed(2);
+                    } else if (item.disc !== 0) {
+                        if (item.disc > 0) {
+                            offerBadge = `<span class="badge badge-off">${item.disc}% OFF</span>`;
+                        } else {
+                            offerBadge = `<span class="badge badge-chg">${Math.abs(item.disc)}% CHG</span>`;
+                        }
+                        netAmountDisplay = '---';
+                    } else {
+                        if (item.bonus) {
+                            offerBadge = `<span class="badge badge-bonus">${item.bonus}</span>`;
+                        } else {
+                            offerBadge = `<span class="badge badge-none">---</span>`;
+                        }
+                        netAmountDisplay = item.tp.toFixed(2);
+                    }
+                }
+
+                let qtyCell;
+                if (isAdminMode) {
+                    qtyCell = `<td><div class="qty-display" id="qty-${item.id}">${item.qty}</div></td>`;
+                } else {
+                    qtyCell = `<td><input type="number" class="qty-input" id="qty-input-${item.id}" placeholder="0" value="${item.qty > 0 ? item.qty : ''}" oninput="updateOfferQty(${item.id}, this.value)"></td>`;
+                }
+
+                row.innerHTML = `
+                    <td class="item-name">${item.name}</td>
+                    ${qtyCell}
+                    <td>${offerBadge}</td>
+                    <td>${item.tp.toFixed(2)}</td>
+                    <td style="text-align:right;">${netAmountDisplay}</td>
+                    <td style="text-align:right;">
+                        <div class="total-amount-display" id="total-${item.id}">${totalAmount.toFixed(2)}</div>
+                    </td>
+                    <td class="admin-col" style="display:${isAdminMode ? '' : 'none'}; text-align:right;">${totalCost.toFixed(2)}</td>
+                    <td class="admin-col" style="display:${isAdminMode ? '' : 'none'}; text-align:right; color:${profit >= 0 ? '#10b981' : '#ef4444'}; font-weight:800;">${profit.toFixed(2)}</td>
+                    <td class="no-print admin-col" style="display:${isAdminMode ? '' : 'none'};">
+                        <button onclick="removeFromOffer(${item.id})" class="btn-danger" style="padding:5px 10px; border-radius:8px; border:none; cursor:pointer;">✕</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            updateGrandTotal();
+        }
+
+        function updateOfferQty(id, val) {
+            const item = offerList.find(i => i.id === id);
+            if (item) {
+                const newQty = parseInt(val) || 0;
+                item.qty = newQty;
+
+                const qtyDisplay = document.getElementById(`qty-${id}`);
+                if (qtyDisplay) {
+                    qtyDisplay.textContent = newQty;
+                }
+
+                const totalAmount = calculateTotalAmount(item);
+                const totalDisplay = document.getElementById(`total-${id}`);
+                if (totalDisplay) {
+                    totalDisplay.textContent = totalAmount.toFixed(2);
+                }
+
+                updateGrandTotal();
+            }
+        }
+
+        function removeFromOffer(id) {
+            const item = offerList.find(i => i.id === id);
+            if (item) {
+                const invItem = inventory.find(i => i.name === item.name);
+                if (invItem) {
+                    invItem.qty += 1;
+                    saveInventory();
+                }
+                offerList = offerList.filter(i => i.id !== id);
+                renderOfferTable(document.getElementById('offerSearch').value);
+                renderInventory(); // Update inventory to remove "IN OFFER" status
+                showFlash(`🗑️ ${item.name} removed from list! Now you can add it again.`);
+            }
+        }
+
+        function updateGrandTotal() {
+            let totalSale = 0, totalProfit = 0;
+            offerList.forEach(item => {
+                const sale = calculateTotalAmount(item);
+                totalSale += sale;
+                totalProfit += (sale - (item.avgCost * item.qty));
+            });
+            document.getElementById('grandTotal').textContent = totalSale.toFixed(2);
+            document.getElementById('totalProfit').textContent = totalProfit.toFixed(2);
+            document.getElementById('totalProfit').style.color = totalProfit >= 0 ? '#3b82f6' : '#ef4444';
+        }
+
+        function clearOfferList() {
+            if(confirm('🗑️ Clear list? Stock will be returned to inventory.')) {
+                offerList.forEach(item => {
+                    const invItem = inventory.find(i => i.name === item.name);
+                    if (invItem) invItem.qty += 1;
+                });
+                offerList = [];
+                saveInventory();
+                renderOfferTable();
+                renderInventory(); // Update all "IN OFFER" statuses
+                showFlash('🗑️ Offer list cleared! All items can be added again.');
+            }
+        }
+
+        function saveInventory() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+            } catch (e) {
+                console.error('Storage full');
+            }
+        }
+
+        function updateMedDatalist() {
+            const dl = document.getElementById('medList');
+            dl.innerHTML = '';
+            inventory.forEach(i => {
+                const opt = document.createElement('option');
+                opt.value = i.name;
+                dl.appendChild(opt);
+            });
+        }
+
+        function exportData() {
+            const data = JSON.stringify(inventory, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Abdul_Moiz_Pharma_Backup_${new Date().toLocaleDateString().replace(/\//g, '-')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showFlash('💾 Backup exported successfully!');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        if (confirm("⚠️ Kya aap waqai data restore karna chahte hain? Purana data khatam ho jayega.")) {
+                            inventory = imported;
+                            offerList = []; // Clear offer list on restore
+                            saveInventory();
+                            renderInventory();
+                            renderOfferTable();
+                            updateMedDatalist();
+                            showFlash('✅ Data successfully restored!');
+                        }
+                    } else {
+                        alert('❌ Invalid backup file!');
+                    }
+                } catch (err) {
+                    alert('❌ Error reading file!');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+    </script>
+</body>
+</html>
